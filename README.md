@@ -14,13 +14,13 @@ Hver kørsel opretter en frisk PostgreSQL-instans og tre forsøgsdatabaser. Scri
 
 ## Demonstration til eksamen
 
-Vis arkitekturen på side 1 i [figurerne](docs/figurer.pdf). Gå til tidslinjerne på side 2, når du sammenligner skrivestop og expand/contract. Skift til terminalen, når du har forklaret, at v1 kan oprette en konto efter første backfill. Kør fra projektmappen.
+Vis arkitekturen på side 1 i [figurerne](docs/figurer.pdf). Vis samme konto i tabellen `players` før og efter migrationen på side 2. Gå til tidslinjerne på side 3, når du sammenligner skrivestop og expand/contract. Skift til terminalen, når du har forklaret, at v1 kan oprette en konto efter første backfill. Kør fra projektmappen.
 
 ```sh
 ./demo.sh
 ```
 
-Dette kører hele forsøget på friske data og viser et kort udsnit i terminalen. Find først de to linjer for konto 3. Det nye SQL-opslag returnerer login som navn, mens tabellen indeholder `NULL`. Forklar derefter, hvorfor PostgreSQL afviser det nye krav. Når den sidste optælling viser nul, skift til side 3 og sammenlign opslag og oprettelse i blokken for AccountService v1. Side 4 viser de gemte udfald, hvis livekørslen ikke er tilgængelig.
+Dette kører hele forsøget på friske data og viser et kort udsnit i terminalen. Find først de to linjer for konto 3. Det nye SQL-opslag returnerer login som navn, mens tabellen indeholder `NULL`. Forklar derefter, hvorfor PostgreSQL afviser det nye krav. Når den sidste optælling viser nul, skift til side 4 og sammenlign opslag og oprettelse i blokken for AccountService v1. Side 5 viser de gemte udfald, hvis livekørslen ikke er tilgængelig.
 
 ## Opstilling
 
