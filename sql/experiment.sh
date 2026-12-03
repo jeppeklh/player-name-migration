@@ -88,7 +88,7 @@ check 'Gammel oprettelse efter backfill' '3 | sen_konto' client old -v create_lo
 check 'Ny oprettelse under overlap' '4 | ny_konto | Eget navn' client new -v create_login=ny_konto -v 'display_name=Eget navn'
 check 'Nyt navneskift under overlap' '1 | konto_01 | Valgt navn' client new -v rename_login=konto_01 -v 'display_name=Valgt navn'
 check 'Gammelt opslag efter navneskift' '1 | konto_01' client old -v lookup=konto_01
-check 'Nyt opslag på konto fra gammel klient' '3 | sen_konto | sen_konto' client new -v lookup=sen_konto
+check 'Nyt opslag på konto oprettet med gammel backendkode' '3 | sen_konto | sen_konto' client new -v lookup=sen_konto
 check 'Samme række i tabellen' '3 | sen_konto | NULL' db -c "SELECT * FROM players WHERE username = 'sen_konto'"
 check 'Manglende efter sen oprettelse' 1 missing
 reject 'For tidlig contract' 23502 db -f migrations/03_contract.sql
