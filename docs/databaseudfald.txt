@@ -4,7 +4,7 @@ Opslag fra v1 fra start → 1 | konto_01
 Oprettelse fra v1 fra start → 2 | konto_02
 Opslag fra v2 før expand → 42703: column "display_name" does not exist
 Oprettelse fra v2 før expand → 42703: column "display_name" of relation "players" does not exist
-Rækker uden visningsnavn før genåbning → 0
+Rækker med tomt navnefelt før genåbning → 0
 Opslag fra v1 før genåbning → 1 | konto_01
 Opslag fra v2 før genåbning → 1 | konto_01 | konto_01
 Oprettelse fra v1 under skrivestop → 42501: permission denied for table players
@@ -15,7 +15,7 @@ Oprettelse fra v1 efter contract → 23502: null value in column "display_name" 
 Navneskift på oprindelig konto → 1 | konto_01 | Valgt navn
 Opslag fra v2 med oprindeligt login → 1 | konto_01 | Valgt navn
 4 | ny_slut | Valgt navn
-To konti med samme visningsnavn → 2
+To konti med samme navn i spillet → 2
 Oprettelse med eksisterende login → 23505: duplicate key value violates unique constraint "players_username_key"
 Det oprindelige login peger stadig på samme konto → 1 | konto_01 | Valgt navn
 === Trinvis migration ===
@@ -41,7 +41,7 @@ Oprettelse fra v1 efter contract → 23502: null value in column "display_name" 
 Navneskift på oprindelig konto → 1 | konto_01 | Valgt navn
 Opslag fra v2 med oprindeligt login → 1 | konto_01 | Valgt navn
 6 | ny_slut | Valgt navn
-To konti med samme visningsnavn → 2
+To konti med samme navn i spillet → 2
 Oprettelse med eksisterende login → 23505: duplicate key value violates unique constraint "players_username_key"
 Det oprindelige login peger stadig på samme konto → 1 | konto_01 | Valgt navn
 === Kontrol med omvendt rækkefølge ===

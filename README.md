@@ -1,6 +1,6 @@
-# Adskillelse af login og visningsnavn
+# Separat login og navn i spillet
 
-Et PostgreSQL-forsøg til Databaser for udviklere. AccountService er casens navn for den del af backenden, der håndterer oprettelse, opslag og navneskift. GameClient er klienten, som sender anmodningen til AccountService. I forsøget udføres serviceversionernes SQL direkte af to scripts i PostgreSQL. AccountService v1 er den oprindelige version, og v2 er versionen med visningsnavn. Begge bruger samme login til opslag. AccountService v2 kan desuden gemme et særskilt visningsnavn. Forsøget sammenligner et kort skrivestop med en rullende opdatering, hvor v1 kan oprette konti efter første backfill.
+Et PostgreSQL-forsøg til Databaser for udviklere. AccountService er casens navn for den del af backenden, der håndterer oprettelse, opslag og navneskift. GameClient er klienten, som sender anmodningen til AccountService. I forsøget udføres serviceversionernes SQL direkte af to scripts i PostgreSQL. AccountService v1 er den oprindelige version, og v2 er versionen med et særskilt felt til navnet i spillet. Begge bruger samme login til opslag. AccountService v2 kan desuden gemme spillerens valgte navn i et separat felt. Forsøget sammenligner et kort skrivestop med en rullende opdatering, hvor v1 kan oprette konti efter første backfill.
 
 ## Gentag forsøget
 
@@ -25,7 +25,7 @@ Dette kører hele forsøget på friske data og viser et kort udsnit i terminalen
 ## Opstilling
 
 - [Fælles startdata](sql/start.sql) giver hver database en spillertabel med ét eksisterende login. Før hver migration opretter v1 konto nummer to. Begge forløb starter således med de samme to konti.
-- [AccountService v1](sql/clients/old.sql) læser og skriver kun `username`. [AccountService v2](sql/clients/new.sql) skriver begge navne, kan ændre visningsnavnet og bruger login som reserveværdi ved opslag. Begge scripts forbinder som databaserollen `game_client`.
+- [AccountService v1](sql/clients/old.sql) læser og skriver kun `username`. [AccountService v2](sql/clients/new.sql) skriver begge navne, kan ændre navnet i spillet og bruger login som reserveværdi ved opslag. Begge scripts forbinder som databaserollen `game_client`.
 - [Forsøgsforløbet](sql/experiment.sh) afvikler SQL-kaldene og kører de samme [tre migrationsskridt](sql/migrations) som databaseejer. Alle SQL-kald afsluttes før næste trin. Dermed kan en bestemt sen skrivning reproduceres.
 
 ## Resultater på PostgreSQL 17.12
@@ -35,10 +35,10 @@ Dette kører hele forsøget på friske data og viser et kort udsnit i terminalen
 | Før udvidelse | OK | OK | Mangler kolonne | Mangler kolonne |
 | Skrivestop, efter skemaændringen og før genåbning | OK | Adgang afvist | OK | Adgang afvist |
 | Trinvis, mens feltet er valgfrit | OK | OK | OK | OK |
-| Slutskema i begge forløb | OK | Kræver visningsnavn | OK | OK |
+| Slutskema i begge forløb | OK | Navn kræves | OK | OK |
 
-**Skrivestop.** Databaseejeren fjerner databaserollens skriveadgang, ændrer skemaet i én transaktion og giver adgangen tilbage. Under stoppet får begge serviceversioner SQLSTATE `42501` ved oprettelse. Efter genåbning får kun v1 en fejl ved oprettelse, nu `23502` for manglende visningsnavn. Et reelt spil kunne bede brugeren prøve igen. Forsøget har ingen kø eller automatisk genforsøg.
+**Skrivestop.** Databaseejeren fjerner databaserollens skriveadgang, ændrer skemaet i én transaktion og giver adgangen tilbage. Under stoppet får begge serviceversioner SQLSTATE `42501` ved oprettelse. Efter genåbning får kun v1 en fejl ved oprettelse, nu `23502` for en manglende værdi i navnefeltet. Et reelt spil kunne bede brugeren prøve igen. Forsøget har ingen kø eller automatisk genforsøg.
 
-**Trinvis migration.** Efter første backfill mangler nul konti et visningsnavn. En sen oprettelse fra v1 giver én manglende værdi, selv om det nye SQL-opslag returnerer login som navn. Et forsøg på at skærpe kravet fejler. Efter udfasning af gamle skrivninger udfylder sidste backfill den sene konto og bevarer det selvvalgte navn på konto 1. I det omvendte kontrolforløb skærpes kravet, mens nul værdier mangler. Nu er det den sene oprettelse, som fejler. Begge fejl har SQLSTATE `23502`.
+**Trinvis migration.** Efter første backfill har alle konti en værdi i det nye felt. En sen oprettelse fra v1 giver én manglende værdi, selv om det nye SQL-opslag returnerer login som navn. Et forsøg på at skærpe kravet fejler. Efter udfasning af gamle skrivninger udfylder sidste backfill den sene konto og bevarer det selvvalgte navn på konto 1. I det omvendte kontrolforløb skærpes kravet, mens nul værdier mangler. Nu er det den sene oprettelse, som fejler. Begge fejl har SQLSTATE `23502`.
 
 **Afgrænsning.** At udfase gamle skrivninger betyder her, at sidste SQL-kald fra v1 er afsluttet, og forsøget ophører med at sende flere. Efter stramningen er ét gammelt oprettelsesforsøg en eksplicit rollback-test. I produktion kræver udfasning kontrol over alle kilder til skrivninger og igangværende transaktioner. Forsøget måler hverken varighed af låse, produktionsnedetid eller godkendelse af adgangskoder.

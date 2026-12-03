@@ -57,7 +57,7 @@ final_checks() {
     check 'Navneskift på oprindelig konto' '1 | konto_01 | Valgt navn' client new -v rename_login=konto_01 -v 'display_name=Valgt navn'
     check 'Opslag fra v2 med oprindeligt login' '1 | konto_01 | Valgt navn' client new -v lookup=konto_01
     client new -v create_login=ny_slut -v 'display_name=Valgt navn'
-    check 'To konti med samme visningsnavn' 2 db -c "SELECT count(*) FROM players WHERE display_name = 'Valgt navn'"
+    check 'To konti med samme navn i spillet' 2 db -c "SELECT count(*) FROM players WHERE display_name = 'Valgt navn'"
     reject 'Oprettelse med eksisterende login' 23505 client new -v create_login=konto_01 -v display_name=Dublet
     check 'Det oprindelige login peger stadig på samme konto' '1 | konto_01 | Valgt navn' client new -v lookup=konto_01
 }
@@ -69,7 +69,7 @@ initial_state skrivestop
 # Hvert klientkald har afsluttet sin transaktion, når næste linje køres.
 db -c 'REVOKE INSERT, UPDATE ON players FROM game_client'
 db -1 -f migrations/01_expand.sql -f migrations/02_backfill.sql -f migrations/03_contract.sql
-check 'Rækker uden visningsnavn før genåbning' 0 missing
+check 'Rækker med tomt navnefelt før genåbning' 0 missing
 check 'Opslag fra v1 før genåbning' '1 | konto_01' client old -v lookup=konto_01
 check 'Opslag fra v2 før genåbning' '1 | konto_01 | konto_01' client new -v lookup=konto_01
 reject 'Oprettelse fra v1 under skrivestop' 42501 client old -v create_login=pause
