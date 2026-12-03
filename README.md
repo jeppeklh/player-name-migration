@@ -14,7 +14,7 @@ Hver kørsel opretter en frisk PostgreSQL-instans og tre forsøgsdatabaser. Scri
 
 ## Demonstration til eksamen
 
-Vis arkitekturen på side 1 i [figurerne](docs/figurer.pdf). Vis samme konto i tabellen `players` før og efter migrationen på side 2. Gå til tidslinjerne på side 3, når du sammenligner skrivestop og expand/contract. Skift til terminalen, når du har forklaret, at v1 kan oprette en konto efter første backfill. Kør fra projektmappen.
+Åbn [figurerne](docs/figurer.pdf) på side 1. Vis konto 1 i tabellen `players` før og efter navneskiftet. På side 2 viser arkitekturen, hvorfor to versioner af AccountService skal kunne bruge samme tabel under opdateringen. Gå til tidslinjerne på side 3, når du sammenligner skrivestop og expand/contract. Skift til terminalen, når du har forklaret, at v1 kan oprette en konto efter første backfill. Kør fra projektmappen.
 
 ```sh
 ./demo.sh
