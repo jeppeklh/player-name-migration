@@ -1,6 +1,6 @@
 # Adskillelse af login og visningsnavn
 
-Et PostgreSQL-forsøg til Databaser for udviklere. Spillet sender anmodninger til backenden, som læser og skriver i PostgreSQL. Forsøget afprøver to versioner af backendens SQL med hvert sit script. Backend v1 er den oprindelige version, og v2 er versionen med visningsnavn. Begge bruger samme login til opslag. Backend v2 kan desuden gemme et særskilt visningsnavn. Forsøget sammenligner et kort skrivestop med en rullende opdatering, hvor v1 kan oprette konti efter første backfill.
+Et PostgreSQL-forsøg til Databaser for udviklere. Kontoservice er casens navn for den del af backenden, der håndterer oprettelse, opslag og navneskift. Arkitekturfiguren viser spillets kald til servicen. I forsøget udføres serviceversionernes SQL direkte af to scripts i PostgreSQL. Kontoservice v1 er den oprindelige version, og v2 er versionen med visningsnavn. Begge bruger samme login til opslag. Kontoservice v2 kan desuden gemme et særskilt visningsnavn. Forsøget sammenligner et kort skrivestop med en rullende opdatering, hvor v1 kan oprette konti efter første backfill.
 
 ## Gentag forsøget
 
@@ -20,12 +20,12 @@ Vis arkitekturen på side 1 i [figurerne](docs/figurer.pdf). Gå til tidslinjern
 ./demo.sh
 ```
 
-Dette kører hele forsøget på friske data og viser et kort udsnit i terminalen. Find først de to linjer for konto 3. Det nye SQL-opslag returnerer login som navn, mens tabellen indeholder `NULL`. Forklar derefter, hvorfor PostgreSQL afviser det nye krav. Når den sidste optælling viser nul, skift til side 3 og sammenlign opslag og oprettelse i blokken for backend v1. Side 4 viser de gemte udfald, hvis livekørslen ikke er tilgængelig.
+Dette kører hele forsøget på friske data og viser et kort udsnit i terminalen. Find først de to linjer for konto 3. Det nye SQL-opslag returnerer login som navn, mens tabellen indeholder `NULL`. Forklar derefter, hvorfor PostgreSQL afviser det nye krav. Når den sidste optælling viser nul, skift til side 3 og sammenlign opslag og oprettelse i blokken for Kontoservice v1. Side 4 viser de gemte udfald, hvis livekørslen ikke er tilgængelig.
 
 ## Opstilling
 
 - [Fælles startdata](sql/start.sql) giver hver database en spillertabel med ét eksisterende login. Før hver migration opretter v1 konto nummer to. Begge forløb starter således med de samme to konti.
-- [Backend v1](sql/clients/old.sql) læser og skriver kun `username`. [Backend v2](sql/clients/new.sql) skriver begge navne, kan ændre visningsnavnet og bruger login som reserveværdi ved opslag. Begge scripts forbinder som databaserollen `game_client`.
+- [Kontoservice v1](sql/clients/old.sql) læser og skriver kun `username`. [Kontoservice v2](sql/clients/new.sql) skriver begge navne, kan ændre visningsnavnet og bruger login som reserveværdi ved opslag. Begge scripts forbinder som databaserollen `game_client`.
 - [Forsøgsforløbet](sql/experiment.sh) afvikler SQL-kaldene og kører de samme [tre migrationsskridt](sql/migrations) som databaseejer. Alle SQL-kald afsluttes før næste trin. Dermed kan en bestemt sen skrivning reproduceres.
 
 ## Resultater på PostgreSQL 17.12
@@ -37,7 +37,7 @@ Dette kører hele forsøget på friske data og viser et kort udsnit i terminalen
 | Trinvis, mens feltet er valgfrit | OK | OK | OK | OK |
 | Slutskema i begge forløb | OK | Kræver visningsnavn | OK | OK |
 
-**Skrivestop.** Databaseejeren fjerner databaserollens skriveadgang, ændrer skemaet i én transaktion og giver adgangen tilbage. Under stoppet får begge backendversioner SQLSTATE `42501` ved oprettelse. Efter genåbning får kun v1 en fejl ved oprettelse, nu `23502` for manglende visningsnavn. Et reelt spil kunne bede brugeren prøve igen. Forsøget har ingen kø eller automatisk genforsøg.
+**Skrivestop.** Databaseejeren fjerner databaserollens skriveadgang, ændrer skemaet i én transaktion og giver adgangen tilbage. Under stoppet får begge serviceversioner SQLSTATE `42501` ved oprettelse. Efter genåbning får kun v1 en fejl ved oprettelse, nu `23502` for manglende visningsnavn. Et reelt spil kunne bede brugeren prøve igen. Forsøget har ingen kø eller automatisk genforsøg.
 
 **Trinvis migration.** Efter første backfill mangler nul konti et visningsnavn. En sen oprettelse fra v1 giver én manglende værdi, selv om det nye SQL-opslag returnerer login som navn. Et forsøg på at skærpe kravet fejler. Efter udfasning af gamle skrivninger udfylder sidste backfill den sene konto og bevarer det selvvalgte navn på konto 1. I det omvendte kontrolforløb skærpes kravet, mens nul værdier mangler. Nu er det den sene oprettelse, som fejler. Begge fejl har SQLSTATE `23502`.
 
