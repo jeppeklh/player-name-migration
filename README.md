@@ -1,6 +1,6 @@
 # Adskillelse af login og visningsnavn
 
-Et PostgreSQL-forsøg til Databaser for udviklere. Kontoservice er casens navn for den del af backenden, der håndterer oprettelse, opslag og navneskift. Arkitekturfiguren viser spillets kald til servicen. I forsøget udføres serviceversionernes SQL direkte af to scripts i PostgreSQL. Kontoservice v1 er den oprindelige version, og v2 er versionen med visningsnavn. Begge bruger samme login til opslag. Kontoservice v2 kan desuden gemme et særskilt visningsnavn. Forsøget sammenligner et kort skrivestop med en rullende opdatering, hvor v1 kan oprette konti efter første backfill.
+Et PostgreSQL-forsøg til Databaser for udviklere. AccountService er casens navn for den del af backenden, der håndterer oprettelse, opslag og navneskift. GameClient er klienten, som sender anmodningen til AccountService. I forsøget udføres serviceversionernes SQL direkte af to scripts i PostgreSQL. AccountService v1 er den oprindelige version, og v2 er versionen med visningsnavn. Begge bruger samme login til opslag. AccountService v2 kan desuden gemme et særskilt visningsnavn. Forsøget sammenligner et kort skrivestop med en rullende opdatering, hvor v1 kan oprette konti efter første backfill.
 
 ## Gentag forsøget
 
@@ -20,12 +20,12 @@ Vis arkitekturen på side 1 i [figurerne](docs/figurer.pdf). Gå til tidslinjern
 ./demo.sh
 ```
 
-Dette kører hele forsøget på friske data og viser et kort udsnit i terminalen. Find først de to linjer for konto 3. Det nye SQL-opslag returnerer login som navn, mens tabellen indeholder `NULL`. Forklar derefter, hvorfor PostgreSQL afviser det nye krav. Når den sidste optælling viser nul, skift til side 3 og sammenlign opslag og oprettelse i blokken for Kontoservice v1. Side 4 viser de gemte udfald, hvis livekørslen ikke er tilgængelig.
+Dette kører hele forsøget på friske data og viser et kort udsnit i terminalen. Find først de to linjer for konto 3. Det nye SQL-opslag returnerer login som navn, mens tabellen indeholder `NULL`. Forklar derefter, hvorfor PostgreSQL afviser det nye krav. Når den sidste optælling viser nul, skift til side 3 og sammenlign opslag og oprettelse i blokken for AccountService v1. Side 4 viser de gemte udfald, hvis livekørslen ikke er tilgængelig.
 
 ## Opstilling
 
 - [Fælles startdata](sql/start.sql) giver hver database en spillertabel med ét eksisterende login. Før hver migration opretter v1 konto nummer to. Begge forløb starter således med de samme to konti.
-- [Kontoservice v1](sql/clients/old.sql) læser og skriver kun `username`. [Kontoservice v2](sql/clients/new.sql) skriver begge navne, kan ændre visningsnavnet og bruger login som reserveværdi ved opslag. Begge scripts forbinder som databaserollen `game_client`.
+- [AccountService v1](sql/clients/old.sql) læser og skriver kun `username`. [AccountService v2](sql/clients/new.sql) skriver begge navne, kan ændre visningsnavnet og bruger login som reserveværdi ved opslag. Begge scripts forbinder som databaserollen `game_client`.
 - [Forsøgsforløbet](sql/experiment.sh) afvikler SQL-kaldene og kører de samme [tre migrationsskridt](sql/migrations) som databaseejer. Alle SQL-kald afsluttes før næste trin. Dermed kan en bestemt sen skrivning reproduceres.
 
 ## Resultater på PostgreSQL 17.12
