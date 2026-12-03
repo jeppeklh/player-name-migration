@@ -1,55 +1,55 @@
 17.12 (Debian 17.12-1.pgdg13+1)
 === Kort skrivestop ===
-Gammelt opslag fra start → 1 | konto_01
-Gammel oprettelse fra start → 2 | konto_02
-Nyt opslag før expand → 42703: column "display_name" does not exist
-Ny oprettelse før expand → 42703: column "display_name" of relation "players" does not exist
+Opslag fra v1 fra start → 1 | konto_01
+Oprettelse fra v1 fra start → 2 | konto_02
+Opslag fra v2 før expand → 42703: column "display_name" does not exist
+Oprettelse fra v2 før expand → 42703: column "display_name" of relation "players" does not exist
 Rækker uden visningsnavn før genåbning → 0
-Gammelt opslag før genåbning → 1 | konto_01
-Nyt opslag før genåbning → 1 | konto_01 | konto_01
-Gammel oprettelse under skrivestop → 42501: permission denied for table players
-Ny oprettelse under skrivestop → 42501: permission denied for table players
+Opslag fra v1 før genåbning → 1 | konto_01
+Opslag fra v2 før genåbning → 1 | konto_01 | konto_01
+Oprettelse fra v1 under skrivestop → 42501: permission denied for table players
+Oprettelse fra v2 under skrivestop → 42501: permission denied for table players
 Navneskift under skrivestop → 42501: permission denied for table players
-Gammelt opslag efter contract → 1 | konto_01
-Gammel oprettelse efter contract → 23502: null value in column "display_name" of relation "players" violates not-null constraint
+Opslag fra v1 efter contract → 1 | konto_01
+Oprettelse fra v1 efter contract → 23502: null value in column "display_name" of relation "players" violates not-null constraint
 Navneskift på oprindelig konto → 1 | konto_01 | Valgt navn
-Nyt opslag med oprindeligt login → 1 | konto_01 | Valgt navn
+Opslag fra v2 med oprindeligt login → 1 | konto_01 | Valgt navn
 4 | ny_slut | Valgt navn
 To konti med samme visningsnavn → 2
 Oprettelse med eksisterende login → 23505: duplicate key value violates unique constraint "players_username_key"
 Det oprindelige login peger stadig på samme konto → 1 | konto_01 | Valgt navn
 === Trinvis migration ===
-Gammelt opslag fra start → 1 | konto_01
-Gammel oprettelse fra start → 2 | konto_02
-Nyt opslag før expand → 42703: column "display_name" does not exist
-Ny oprettelse før expand → 42703: column "display_name" of relation "players" does not exist
-Nyt opslag med fallback før backfill → 1 | konto_01 | konto_01
+Opslag fra v1 fra start → 1 | konto_01
+Oprettelse fra v1 fra start → 2 | konto_02
+Opslag fra v2 før expand → 42703: column "display_name" does not exist
+Oprettelse fra v2 før expand → 42703: column "display_name" of relation "players" does not exist
+Opslag fra v2 med fallback før backfill → 1 | konto_01 | konto_01
 Manglende efter første backfill → 0
-Gammel oprettelse efter backfill → 3 | sen_konto
-Ny oprettelse under overlap → 4 | ny_konto | Eget navn
-Nyt navneskift under overlap → 1 | konto_01 | Valgt navn
-Gammelt opslag efter navneskift → 1 | konto_01
-Nyt opslag på konto oprettet med gammel backendkode → 3 | sen_konto | sen_konto
-Samme række i tabellen → 3 | sen_konto | NULL
+Oprettelse fra v1 efter backfill → 3 | konto_03
+Oprettelse fra v2 under overlap → 4 | ny_konto | Eget navn
+Navneskift fra v2 under overlap → 1 | konto_01 | Valgt navn
+Opslag fra v1 efter navneskift → 1 | konto_01
+Opslag fra v2 på konto 3 → 3 | konto_03 | konto_03
+Samme række i tabellen → 3 | konto_03 | NULL
 Manglende efter sen oprettelse → 1
 For tidlig contract → 23502: column "display_name" of relation "players" contains null values
 Manglende efter sidste backfill → 0
-Sen konto efter sidste backfill → 3 | sen_konto | sen_konto
+Sen konto efter sidste backfill → 3 | konto_03 | konto_03
 Selvvalgt navn efter sidste backfill → 1 | konto_01 | Valgt navn
-Gammelt opslag efter contract → 1 | konto_01
-Gammel oprettelse efter contract → 23502: null value in column "display_name" of relation "players" violates not-null constraint
+Opslag fra v1 efter contract → 1 | konto_01
+Oprettelse fra v1 efter contract → 23502: null value in column "display_name" of relation "players" violates not-null constraint
 Navneskift på oprindelig konto → 1 | konto_01 | Valgt navn
-Nyt opslag med oprindeligt login → 1 | konto_01 | Valgt navn
+Opslag fra v2 med oprindeligt login → 1 | konto_01 | Valgt navn
 6 | ny_slut | Valgt navn
 To konti med samme visningsnavn → 2
 Oprettelse med eksisterende login → 23505: duplicate key value violates unique constraint "players_username_key"
 Det oprindelige login peger stadig på samme konto → 1 | konto_01 | Valgt navn
 === Kontrol med omvendt rækkefølge ===
-Gammelt opslag fra start → 1 | konto_01
-Gammel oprettelse fra start → 2 | konto_02
-Nyt opslag før expand → 42703: column "display_name" does not exist
-Ny oprettelse før expand → 42703: column "display_name" of relation "players" does not exist
+Opslag fra v1 fra start → 1 | konto_01
+Oprettelse fra v1 fra start → 2 | konto_02
+Opslag fra v2 før expand → 42703: column "display_name" does not exist
+Oprettelse fra v2 før expand → 42703: column "display_name" of relation "players" does not exist
 Manglende før contract → 0
-Sen gammel oprettelse efter vellykket contract → 23502: null value in column "display_name" of relation "players" violates not-null constraint
+Oprettelse fra v1 efter vellykket contract → 23502: null value in column "display_name" of relation "players" violates not-null constraint
 Ingen halvoprettet konto efter fejl → 0
 Alle kontroller bestod.

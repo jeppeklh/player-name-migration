@@ -46,16 +46,16 @@ initial_state() {
     createdb "$1"
     export PGDATABASE=$1
     db -f start.sql
-    check 'Gammelt opslag fra start' '1 | konto_01' client old -v lookup=konto_01
-    check 'Gammel oprettelse fra start' '2 | konto_02' client old -v create_login=konto_02
-    reject 'Nyt opslag før expand' 42703 client new -v lookup=konto_01
-    reject 'Ny oprettelse før expand' 42703 client new -v create_login=tidlig -v display_name=Visning
+    check 'Opslag fra v1 fra start' '1 | konto_01' client old -v lookup=konto_01
+    check 'Oprettelse fra v1 fra start' '2 | konto_02' client old -v create_login=konto_02
+    reject 'Opslag fra v2 før expand' 42703 client new -v lookup=konto_01
+    reject 'Oprettelse fra v2 før expand' 42703 client new -v create_login=tidlig -v display_name=Visning
 }
 final_checks() {
-    check 'Gammelt opslag efter contract' '1 | konto_01' client old -v lookup=konto_01
-    reject 'Gammel oprettelse efter contract' 23502 client old -v create_login=gammel_slut
+    check 'Opslag fra v1 efter contract' '1 | konto_01' client old -v lookup=konto_01
+    reject 'Oprettelse fra v1 efter contract' 23502 client old -v create_login=gammel_slut
     check 'Navneskift på oprindelig konto' '1 | konto_01 | Valgt navn' client new -v rename_login=konto_01 -v 'display_name=Valgt navn'
-    check 'Nyt opslag med oprindeligt login' '1 | konto_01 | Valgt navn' client new -v lookup=konto_01
+    check 'Opslag fra v2 med oprindeligt login' '1 | konto_01 | Valgt navn' client new -v lookup=konto_01
     client new -v create_login=ny_slut -v 'display_name=Valgt navn'
     check 'To konti med samme visningsnavn' 2 db -c "SELECT count(*) FROM players WHERE display_name = 'Valgt navn'"
     reject 'Oprettelse med eksisterende login' 23505 client new -v create_login=konto_01 -v display_name=Dublet
@@ -70,10 +70,10 @@ initial_state skrivestop
 db -c 'REVOKE INSERT, UPDATE ON players FROM game_client'
 db -1 -f migrations/01_expand.sql -f migrations/02_backfill.sql -f migrations/03_contract.sql
 check 'Rækker uden visningsnavn før genåbning' 0 missing
-check 'Gammelt opslag før genåbning' '1 | konto_01' client old -v lookup=konto_01
-check 'Nyt opslag før genåbning' '1 | konto_01 | konto_01' client new -v lookup=konto_01
-reject 'Gammel oprettelse under skrivestop' 42501 client old -v create_login=pause
-reject 'Ny oprettelse under skrivestop' 42501 client new -v create_login=pause -v display_name=Pause
+check 'Opslag fra v1 før genåbning' '1 | konto_01' client old -v lookup=konto_01
+check 'Opslag fra v2 før genåbning' '1 | konto_01 | konto_01' client new -v lookup=konto_01
+reject 'Oprettelse fra v1 under skrivestop' 42501 client old -v create_login=pause
+reject 'Oprettelse fra v2 under skrivestop' 42501 client new -v create_login=pause -v display_name=Pause
 reject 'Navneskift under skrivestop' 42501 client new -v rename_login=konto_01 -v display_name=Pause
 db -c 'GRANT INSERT, UPDATE ON players TO game_client'
 final_checks
@@ -81,22 +81,22 @@ final_checks
 echo '=== Trinvis migration ==='
 initial_state trinvis
 db -f migrations/01_expand.sql
-check 'Nyt opslag med fallback før backfill' '1 | konto_01 | konto_01' client new -v lookup=konto_01
+check 'Opslag fra v2 med fallback før backfill' '1 | konto_01 | konto_01' client new -v lookup=konto_01
 db -f migrations/02_backfill.sql
 check 'Manglende efter første backfill' 0 missing
-check 'Gammel oprettelse efter backfill' '3 | sen_konto' client old -v create_login=sen_konto
-check 'Ny oprettelse under overlap' '4 | ny_konto | Eget navn' client new -v create_login=ny_konto -v 'display_name=Eget navn'
-check 'Nyt navneskift under overlap' '1 | konto_01 | Valgt navn' client new -v rename_login=konto_01 -v 'display_name=Valgt navn'
-check 'Gammelt opslag efter navneskift' '1 | konto_01' client old -v lookup=konto_01
-check 'Nyt opslag på konto oprettet med gammel backendkode' '3 | sen_konto | sen_konto' client new -v lookup=sen_konto
-check 'Samme række i tabellen' '3 | sen_konto | NULL' db -c "SELECT * FROM players WHERE username = 'sen_konto'"
+check 'Oprettelse fra v1 efter backfill' '3 | konto_03' client old -v create_login=konto_03
+check 'Oprettelse fra v2 under overlap' '4 | ny_konto | Eget navn' client new -v create_login=ny_konto -v 'display_name=Eget navn'
+check 'Navneskift fra v2 under overlap' '1 | konto_01 | Valgt navn' client new -v rename_login=konto_01 -v 'display_name=Valgt navn'
+check 'Opslag fra v1 efter navneskift' '1 | konto_01' client old -v lookup=konto_01
+check 'Opslag fra v2 på konto 3' '3 | konto_03 | konto_03' client new -v lookup=konto_03
+check 'Samme række i tabellen' '3 | konto_03 | NULL' db -c "SELECT * FROM players WHERE username = 'konto_03'"
 check 'Manglende efter sen oprettelse' 1 missing
 reject 'For tidlig contract' 23502 db -f migrations/03_contract.sql
 
 # Alle kald er afsluttet. Fra nu af sendes kun nye skrivninger i normal drift.
 db -f migrations/02_backfill.sql
 check 'Manglende efter sidste backfill' 0 missing
-check 'Sen konto efter sidste backfill' '3 | sen_konto | sen_konto' client new -v lookup=sen_konto
+check 'Sen konto efter sidste backfill' '3 | konto_03 | konto_03' client new -v lookup=konto_03
 check 'Selvvalgt navn efter sidste backfill' '1 | konto_01 | Valgt navn' client new -v lookup=konto_01
 db -f migrations/03_contract.sql
 final_checks
@@ -106,6 +106,6 @@ initial_state omvendt
 db -f migrations/01_expand.sql -f migrations/02_backfill.sql
 check 'Manglende før contract' 0 missing
 db -f migrations/03_contract.sql
-reject 'Sen gammel oprettelse efter vellykket contract' 23502 client old -v create_login=sen_konto
-check 'Ingen halvoprettet konto efter fejl' 0 db -c "SELECT count(*) FROM players WHERE username = 'sen_konto'"
+reject 'Oprettelse fra v1 efter vellykket contract' 23502 client old -v create_login=konto_03
+check 'Ingen halvoprettet konto efter fejl' 0 db -c "SELECT count(*) FROM players WHERE username = 'konto_03'"
 echo 'Alle kontroller bestod.'
