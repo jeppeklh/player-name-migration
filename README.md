@@ -12,6 +12,16 @@ Kør fra projektmappen med Bash og en kørende Docker Engine. Første kørsel kr
 
 Hver kørsel opretter en frisk PostgreSQL-instans og tre forsøgsdatabaser. Scriptet sammenholder rækker og SQLSTATE-fejlkoder med forventningerne. Kommandoen afsluttes med status 0 og teksten »Alle kontroller bestod«, når alle kontroller lykkes. [Gemt databaseoutput](docs/databaseudfald.txt) · [Figurer til oplægget](docs/figurer.pdf).
 
+## Demonstration til eksamen
+
+Åbn [figurerne](docs/figurer.pdf) på side 1 og forklar de to tidslinjer. Skift til terminalen, når du har forklaret, at den gamle klient kan oprette en konto efter første backfill. Kør fra projektmappen.
+
+```sh
+./demo.sh
+```
+
+Dette kører hele forsøget på friske data og viser et kort udsnit i terminalen. Find først de to linjer for konto 3. Klienten viser login som navn, mens tabellen indeholder `NULL`. Forklar derefter, hvorfor PostgreSQL afviser det nye krav. Når den sidste optælling viser nul, skift til side 2 og sammenlign gammel læsning og oprettelse. Side 3 viser de gemte udfald, hvis livekørslen ikke er tilgængelig.
+
 ## Opstilling
 
 - [Fælles startdata](sql/start.sql) giver hver database en spillertabel med ét eksisterende login. Før hver migration opretter den gamle klient konto nummer to. Begge forløb starter således med de samme to konti.
