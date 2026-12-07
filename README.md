@@ -2,7 +2,7 @@
 
 Eksamensprojekt i **Databaser for Udviklere**. En spiller skal kunne skifte navn i spillet og beholde sit brugernavn til login. Projektet viser, hvordan kolonnen `display_name` kan indføres i PostgreSQL under et kort skrivestop eller trinvist under drift. To SQL-scripts udfører de databasekald, som hver version af AccountService bruger til at læse og oprette konti.
 
-![GameClient sender oprettelser til AccountService v1 eller v2, som begge skriver til players i PostgreSQL.](docs/arkitektur.png)
+[Arkitekturdiagram](docs/arkitektur.png) · [Resultater fra PostgreSQL](docs/databaseudfald.txt)
 
 ## Hvornår kan en spiller oprette en konto?
 
@@ -13,8 +13,6 @@ Eksamensprojekt i **Databaser for Udviklere**. En spiller skal kunne skifte navn
 | Under trinvis migration med `display_name` valgfri | Oprettet | Oprettet |
 
 Efter første backfill kunne v1 stadig oprette en konto uden `display_name`. Først efter sidste oprettelse fra v1 og en ny backfill kunne PostgreSQL håndhæve `NOT NULL` uden at afbryde oprettelser.
-
-[Resultater fra PostgreSQL](docs/databaseudfald.txt)
 
 ## SQL og test
 
