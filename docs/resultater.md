@@ -28,7 +28,7 @@ V2 brugte brugernavnet som reserveværdi. Derfor gav opslaget samme svar før og
 
 ## Hvad blev afvist, da rækkefølgen blev byttet om?
 
-| Rækkefølge efter første backfill | Udfald |
+| Rækkefølge efter første backfill | Resultat |
 | :--- | :--- |
 | V1 oprettede konto 3, derefter blev `NOT NULL` forsøgt indført | Kontoen blev oprettet. PostgreSQL afviste skemaændringen, fordi rækken indeholdt `NULL`. |
 | `NOT NULL` blev indført, derefter forsøgte v1 at oprette konto 3 | Skemaændringen lykkedes. PostgreSQL afviste oprettelsen, og ingen række blev gemt. |
@@ -39,4 +39,4 @@ PostgreSQL gav samme fejlkode (`23502`) i begge forløb. Kravet kunne indføres 
 
 Ja. Efter navneskiftet fandt opslaget på `konto_01` stadig **spiller-ID 1**, og den sidste backfill bevarede spillerens valgte navn. I begge slutskemaer kunne to konti dele navn i spillet. PostgreSQL afviste et forsøg på at genbruge samme brugernavn (`23505`).
 
-[SQL-kontroller](../sql/experiment.sh) · [Fuld kørselslog](databaseudfald.txt)
+[SQL-kontroller](../sql/experiment.sh) · [Fuld kørselslog](koerselslog.txt)

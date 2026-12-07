@@ -26,5 +26,5 @@ Kør fra projektmappen med Bash og en kørende Docker Engine.
 
 | Kommando | Output |
 | --- | --- |
-| `./run.sh` | Alle databaseudfald og kontroller |
+| `./run.sh` | Alle resultater og kontroller |
 | `./demo.sh` | Udvalgte resultater fra den trinvise migration |
