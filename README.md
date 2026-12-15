@@ -16,9 +16,9 @@ Efter første backfill kunne v1 stadig oprette en konto uden `display_name`. Fø
 
 ## SQL og test
 
-- [Spillertabel og startdata](sql/start.sql) · [SQL-kald fra v1](sql/clients/old.sql) og [v2](sql/clients/new.sql)
-- [Expand](sql/migrations/01_expand.sql) → [Backfill](sql/migrations/02_backfill.sql) → [Contract](sql/migrations/03_contract.sql)
-- [Test af begge migrationsstrategier](sql/experiment.sh)
+- [Spillertabel](database/schema.sql) · [Startdata](database/seed.sql) · [SQL-kald fra v1](clients/account-service-v1.sql) og [v2](clients/account-service-v2.sql)
+- [Expand](database/migrations/01_expand.sql) → [Backfill](database/migrations/02_backfill.sql) → [Contract](database/migrations/03_contract.sql)
+- [Test af begge migrationsstrategier](tests/run.sh)
 
 ## Kør projektet
 

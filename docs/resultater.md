@@ -39,4 +39,4 @@ PostgreSQL gav samme fejlkode (`23502`) i begge forløb. Kravet kunne indføres 
 
 Ja. Efter navneskiftet fandt opslaget på `konto_01` stadig **spiller-ID 1**, og den sidste backfill bevarede spillerens valgte navn. I begge slutskemaer kunne to konti dele navn i spillet. PostgreSQL afviste et forsøg på at genbruge samme brugernavn (`23505`).
 
-[SQL-kontroller](../sql/experiment.sh) · [Fuld kørselslog](koerselslog.txt)
+[SQL-kontroller](../tests/run.sh) · [Fuld kørselslog](koerselslog.txt)
